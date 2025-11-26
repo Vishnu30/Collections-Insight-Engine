@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PayPal Collections Insight Engine + Hardship Lab (Concept)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-main">
+      <div>
+        <h1>Collections Insight Engine</h1>
+        <p>Concept product for a PayPal-style collections analytics, experimentation &amp; hardship intelligence console.</p>
+      </div>
+      <div class="topbar-badges">
+        <span class="badge">Data-led</span>
+        <span class="badge">Customer-centric</span>
+        <span class="badge">Regulation-aware (conceptual)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Collections overview -->
+    <section id="collections-section" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Portfolio &amp; treatment overview</h2>
+          <p>Slice the delinquent portfolio, compare treatment strategies, and see how recovery, risk and hardship signals move.</p>
+        </div>
+        <form id="filter-form" class="filters">
+          <label>
+            Region
+            <select id="filter-region">
+              <option value="all">All</option>
+              <option value="NA">North America</option>
+              <option value="EU">Europe</option>
+              <option value="APAC">APAC</option>
+            </select>
+          </label>
+          <label>
+            Segment
+            <select id="filter-segment">
+              <option value="all">All</option>
+              <option value="mass">Mass consumer</option>
+              <option value="prime">Prime</option>
+              <option value="smallbiz">Small business</option>
+            </select>
+          </label>
+          <label>
+            Days past due
+            <select id="filter-bucket">
+              <option value="all">All</option>
+              <option value="0-30">0–30</option>
+              <option value="31-60">31–60</option>
+              <option value="61-90">61–90</option>
+              <option value="90+">90+</option>
+            </select>
+          </label>
+          <label>
+            Strategy scenario
+            <select id="strategy-scenario">
+              <option value="base">Base mix</option>
+              <option value="hardship">Hardship-first</option>
+              <option value="aggressive">Aggressive</option>
+            </select>
+          </label>
+          <label>
+            Portfolio profile
+            <select id="portfolio-profile">
+              <option value="global-default">Global default</option>
+              <option value="apac-growth">High-growth APAC</option>
+              <option value="eu-mature">Mature EU</option>
+              <option value="stress">Stress scenario</option>
+            </select>
+          </label>
+        </form>
+      </div>
+
+      <section class="kpi-row" id="kpi-row"></section>
+
+      <section class="charts-row">
+        <article class="card">
+          <header class="card-header">
+            <h3>Delinquency &amp; recovery trend</h3>
+            <p>Simulated 6-month roll rates and recovery under the selected treatment scenario.</p>
+          </header>
+          <div class="chart-wrap">
+            <canvas id="trend-chart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-header">
+            <h3>Treatment strategy comparison</h3>
+            <p>Illustrative recovery and risk across treatment options for this cohort.</p>
+          </header>
+          <div class="chart-wrap">
+            <canvas id="strategy-chart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-header">
+            <h3>Risk mix snapshot</h3>
+            <p>Share of portfolio by risk band in the filtered view.</p>
+          </header>
+          <div class="chart-wrap">
+            <canvas id="mix-chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Experiment designer -->
+      <section style="margin-top: 0.8rem;">
+        <article class="card">
+          <header class="card-header">
+            <h3>Treatment experiment designer</h3>
+            <p>Adjust levers to see how recovery, complaints and agent effort could shift for this cohort.</p>
+          </header>
+
+          <div class="experiment-grid">
+            <div class="exp-controls">
+              <label class="field">
+                <span>Hardship-first routing</span>
+                <input type="range" id="exp-hardship" min="0" max="80" step="10" value="30" />
+                <div class="exp-value"><span id="exp-hardship-value">30%</span> of filtered cohort</div>
+              </label>
+
+              <label class="field">
+                <span>Digital vs human contact</span>
+                <input type="range" id="exp-digital" min="40" max="100" step="10" value="70" />
+                <div class="exp-value"><span id="exp-digital-value">70%</span> digital-only, rest blended</div>
+              </label>
+
+              <label class="field">
+                <span>Max contact attempts / 30 days</span>
+                <input type="range" id="exp-attempts" min="1" max="8" step="1" value="4" />
+                <div class="exp-value">Cap: <span id="exp-attempts-value">4</span> attempts</div>
+              </label>
+            </div>
+
+            <div class="exp-outcome">
+              <div class="kpi-row">
+                <article class="kpi">
+                  <div class="kpi-label">Simulated 3M recovery</div>
+                  <div class="kpi-value" id="exp-recovery">–</div>
+                  <div class="kpi-tag">vs base scenario</div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">Est. complaints / 1,000 accounts</div>
+                  <div class="kpi-value" id="exp-complaints">–</div>
+                  <div class="kpi-tag">Proxy for CX &amp; regulatory risk</div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">Agent effort (relative)</div>
+                  <div class="kpi-value" id="exp-effort">–</div>
+                  <div class="kpi-tag">Higher = more human time</div>
+                </article>
+              </div>
+
+              <p id="exp-commentary" class="exp-commentary">
+                Tweak the sliders to see how this setup behaves for your current cohort.
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Cohort narrative -->
+      <section style="margin-top: 0.8rem;">
+        <article class="card">
+          <header class="card-header">
+            <h3>Cohort narrative &amp; recommended plays</h3>
+            <p>Short, PM-style summary of what this slice is telling us and how we’d act on it.</p>
+          </header>
+          <div id="cohort-summary" class="cohort-summary">
+            <!-- Filled by JS -->
+          </div>
+        </article>
+      </section>
+
+      <!-- Risk tuning -->
+      <section style="margin-top: 0.8rem;">
+        <article class="card">
+          <header class="card-header">
+            <h3>Risk &amp; automation tuning</h3>
+            <p>Sketch of how a PM could adjust risk appetite, automation and regulatory strictness for modelling.</p>
+          </header>
+          <div class="experiment-grid">
+            <div class="exp-controls">
+              <label class="field">
+                <span>Risk appetite</span>
+                <input type="range" id="risk-appetite" min="1" max="10" value="5" />
+                <div class="exp-value">1 = very conservative, 10 = aggressive</div>
+              </label>
+              <label class="field">
+                <span>Automation bias</span>
+                <input type="range" id="risk-automation" min="1" max="10" value="7" />
+                <div class="exp-value">Higher = more AI / bots vs humans</div>
+              </label>
+              <label class="field">
+                <span>Regulatory strictness</span>
+                <input type="range" id="risk-reg" min="1" max="10" value="8" />
+                <div class="exp-value">Higher = more conservative assumptions</div>
+              </label>
+            </div>
+            <div class="exp-outcome">
+              <div class="kpi-row">
+                <article class="kpi">
+                  <div class="kpi-label">Model risk score</div>
+                  <div class="kpi-value" id="risk-score">–</div>
+                  <div class="kpi-tag">Blends appetite + strictness</div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">Automation mix</div>
+                  <div class="kpi-value" id="risk-auto-mix">–</div>
+                  <div class="kpi-tag">Share of cases we’d automate</div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">Regulatory comfort</div>
+                  <div class="kpi-value" id="risk-comfort">–</div>
+                  <div class="kpi-tag">Higher = safer, but slower growth</div>
+                </article>
+              </div>
+              <p id="risk-commentary" class="exp-commentary">
+                Adjust the sliders to see how model posture changes. In production, this would influence which strategies are eligible in each market.
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <!-- Hardship detection lab -->
+    <section id="hardship-section" class="section" style="margin-top:1.8rem;">
+      <div class="section-head">
+        <div>
+          <h2>Hardship detection lab</h2>
+          <p>Experiment with how AI could triage inbound messages into hardship, dispute, service issues and more.</p>
+        </div>
+      </div>
+
+      <section class="hardship-layout">
+        <article class="card">
+          <header class="card-header">
+            <h3>Test an incoming message</h3>
+            <p>Paste or type a short explanation a customer might give when they fall behind.</p>
+          </header>
+          <div class="field-col">
+            <label class="field">
+              <span>Customer message</span>
+              <textarea id="hardship-text" rows="6" placeholder="E.g. I was laid off last month and I can’t make the full payment right now…"></textarea>
+            </label>
+            <div class="chips">
+              <button class="chip" data-example="I lost my job last month and I can’t keep up with the full payments right now. Can we set up something smaller for a few months?">Job loss / income shock</button>
+              <button class="chip" data-example="This transaction is not mine. I already raised a dispute and no one is helping me. Why do I need to pay for fraud?">Fraud / dispute</button>
+              <button class="chip" data-example="Your support has been unhelpful and my issue is still open. I am not going to pay until someone actually fixes this.">Service complaint</button>
+            </div>
+            <button id="btn-analyse" class="btn primary">Analyse message</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-header">
+            <h3>Classification, action &amp; script</h3>
+            <p>The output below is rule-based for this prototype, but wired like an AI decisioning &amp; scripting layer.</p>
+          </header>
+          <div class="hardship-result" id="hardship-result">
+            <div class="result-main">
+              <div>
+                <span class="result-label">Category</span>
+                <div id="r-category" class="result-value">–</div>
+              </div>
+              <div>
+                <span class="result-label">Confidence</span>
+                <div id="r-confidence" class="result-value">–</div>
+              </div>
+              <div>
+                <span class="result-label">Suggested tone</span>
+                <div id="r-tone" class="result-value">–</div>
+              </div>
+            </div>
+            <div class="result-detail">
+              <h4>Recommended actions</h4>
+              <ul id="r-actions"></ul>
+            </div>
+            <div class="result-detail">
+              <h4>Compliance &amp; risk notes</h4>
+              <p id="r-compliance">
+                Run-time checks here would enforce channel, contact frequency and phrasing consistent
+                with regulations in the customer’s region.
+              </p>
+            </div>
+            <div class="result-detail">
+              <h4>Example opening message</h4>
+              <p id="r-script">
+                Once a message is classified, this shows a first-contact script that balances empathy,
+                clarity and regulatory guardrails.
+              </p>
+            </div>
+            <div class="result-detail">
+              <h4>Mock API trace</h4>
+              <pre id="r-api" class="api-trace"></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <!-- Product spec / notes -->
+    <section class="section" style="margin-top:1.8rem;">
+      <article class="card">
+        <header class="card-header">
+          <h3>Product spec snapshot</h3>
+          <p>How this could live as part of a real collections platform.</p>
+        </header>
+        <div class="spec-grid">
+          <div>
+            <h4>Primary jobs-to-be-done</h4>
+            <ul>
+              <li>Give collections, risk and ops a shared real-time view of delinquent portfolios.</li>
+              <li>Design and monitor experiments on treatment mixes without SQL or manual decks.</li>
+              <li>Detect hardship &amp; disputes early and route them away from standard dunning.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Data &amp; APIs (conceptual)</h4>
+            <ul>
+              <li><code>GET /collections/portfolio-snapshot</code> – delinquency, risk bands, hardship tags.</li>
+              <li><code>POST /collections/strategy-simulate</code> – simulate treatment mixes per cohort.</li>
+              <li><code>POST /hardship/classify</code> – classify inbound text into hardship / dispute / complaint.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>How it scales at PayPal</h4>
+            <ul>
+              <li>Deployed as an internal console first, then parameterised into market-specific versions.</li>
+              <li>Backed by microservices &amp; data platform; front-end hosted next to existing risk tools.</li>
+              <li>Becomes the operating view for collections OKRs, experiments and regulatory reviews.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>This is a standalone prototype created to demonstrate product thinking for a collections platform PM role. It uses only mocked data and does not represent real PayPal systems or advice.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
